@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    NeoTube styles. Overrides styles of the same name from upstream
+    (smarttubetv/src/main/res/values/styles.xml and leanback-1.0.0).
+    Watched by neo/upstream-guard.txt: if upstream changes those files, CI flags it.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Global font: modern sans-serif instead of narrow "condensed" -->
+    <style name="TextAppearance.Leanback" parent="TextAppearance.LeanbackBase">
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+    <style name="TextAppearance.Leanback.Row.Header" parent="TextAppearance.Leanback.Header">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="TextAppearance.Leanback.ImageCardView.Title">
+        <item name="android:textColor">@color/lb_basic_card_title_text_color</item>
+        <item name="android:textSize">@dimen/lb_basic_card_title_text_size</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.Leanback.ImageCardView.Content">
+        <item name="android:textColor">@color/lb_basic_card_content_text_color</item>
+        <item name="android:textSize">@dimen/lb_basic_card_content_text_size</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:alpha">0.8</item>
+    </style>
+    <!-- Player: video title -->
+    <style name="TextAppearance.Leanback.DetailsDescriptionTitle">
+        <item name="android:textSize">@dimen/lb_details_description_title_text_size</item>
+        <item name="android:textColor">@color/lb_details_description_color</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+    <style name="TextAppearance.Leanback.PlaybackControlsTime">
+        <item name="android:textSize">@dimen/lb_playback_controls_time_text_size</item>
+        <item name="android:textColor">@color/lb_playback_controls_time_text_color</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- ===== Default color scheme ("Dark Grey") => NeoTube ===== -->
+    <style name="App.Theme.DarkGrey.Player" parent="App.Theme.Leanback.Player">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="playbackProgressPrimaryColor">@color/neo_accent</item>
+        <item name="playbackProgressSecondaryColor">@color/neo_accent_buffer</item>
+        <item name="playbackControlsIconHighlightColor">@color/neo_accent_light</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
+        <item name="shelfBackground">@color/neo_bg</item>
+        <item name="cardDefaultBackground">@color/neo_card</item>
+        <item name="cardSelectedBackground">@color/neo_accent_focus</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/neo_accent</item>
+    </style>
+    <style name="App.Theme.DarkGrey.Browse" parent="App.Theme.Leanback.Browse">
+        <item name="android:windowBackground">@color/neo_bg</item>
+        <item name="brandColor">@color/neo_surface</item>
+        <item name="brandAccentColor">@color/neo_accent</item>
+        <item name="cardProgressStyle">@style/ProgressBarHorizontal.Dark</item>
+        <item name="shelfBackground">@color/neo_bg</item>
+        <item name="cardDefaultBackground">@color/neo_card</item>
+        <item name="cardSelectedBackground">@color/neo_accent_focus</item>
+        <item name="appLogo">@mipmap/app_logo_semi_red</item>
+        <item name="android:buttonStyle">@style/Neo.Button</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/neo_accent</item>
+    </style>
+    <style name="ProgressBarHorizontal.Dark" parent="@android:style/Widget.ProgressBar.Horizontal">
+        <item name="android:progressDrawable">@drawable/progress_bar_red</item>
+    </style>
+    <style name="App.Theme.DarkGrey.Preferences" parent="App.Theme.Leanback.Preferences">
+        <item name="android:colorPrimary" tools:targetApi="21">@color/neo_surface</item>
+        <item name="android:colorAccent" tools:targetApi="21">@color/neo_accent</item>
+        <item name="android:selectableItemBackground">@drawable/neo_list_item_bg</item>
+    </style>
+    <style name="App.Theme.DarkGrey.GuidedStep" parent="App.Theme.Leanback.GuidedStep">
+        <item name="android:windowBackground">@color/neo_bg</item>
+        <item name="shelfBackground">@color/neo_bg</item>
+    </style>
+
+    <!-- Pill button: dark surface, accent when focused -->
+    <style name="Neo.Button" parent="@android:style/Widget.Button">
+        <item name="android:background">@drawable/neo_button_bg</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:paddingStart">32dp</item>
+        <item name="android:paddingEnd">32dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:stateListAnimator" tools:targetApi="21">@null</item>
+    </style>
+</resources>

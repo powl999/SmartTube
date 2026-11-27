@@ -255,3 +255,6 @@ dependencies {
 
     implementation 'androidx.work:work-runtime:' + workVersion
 }
+
+// SmartTube Neo customisations (keep as last line)
+apply from: "${rootDir}/neo/neo.gradle"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NeoTube: player overlay while suggestions are shown -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="90"
+                android:startColor="#F0060912"
+                android:centerColor="#E0080C18"
+                android:endColor="#C80B0F1E"
+                android:type="linear" />
+        </shape>
+    </item>
+</selector>

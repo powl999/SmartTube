@@ -1,0 +1,36 @@
+// SmartTube Neo - fork customisations (powl999/SmartTube)
+// Everything fork-specific lives in /neo so upstream (yuliskov/SmartTube) merges stay conflict-free.
+// Hooked in via a single line at the end of smarttubetv/build.gradle.
+
+def neoBuild = (System.getenv("NEO_BUILD") ?: "0").toInteger() % 10000
+def upstreamCode = android.defaultConfig.versionCode
+def upstreamName = android.defaultConfig.versionName
+
+android {
+    defaultConfig {
+        // Must always grow: upstream bump (+10000) or new Neo build (+1)
+        versionCode upstreamCode * 10000 + neoBuild
+        versionName "${upstreamName}-neo${neoBuild}"
+    }
+
+    productFlavors {
+        ststable {
+            // Own package: installs side by side with the original SmartTube
+            applicationId "org.smarttube.neo"
+        }
+    }
+
+    // Build type source sets have the highest resource priority (above flavor + main + libraries)
+    sourceSets {
+        release.res.srcDirs += "${rootDir}/neo/res"
+        debug.res.srcDirs += "${rootDir}/neo/res"
+    }
+}
+
+// Upstream's google-services.json only knows the original package names.
+// Neo ships without Firebase/Crashlytics config (FirebaseInitProvider then simply skips init).
+tasks.configureEach { t ->
+    if (t.name.contains("GoogleServices") || t.name.toLowerCase().contains("crashlytics")) {
+        t.enabled = false
+    }
+}

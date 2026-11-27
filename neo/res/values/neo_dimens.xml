@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Softer, more modern card corners (upstream: 12dp) -->
+    <dimen name="lb_rounded_rect_corner_radius">14dp</dimen>
+    <!-- Card text padding -->
+    <dimen name="lb_basic_card_info_padding_top">10dp</dimen>
+    <dimen name="lb_basic_card_info_padding_bottom">10dp</dimen>
+    <dimen name="lb_basic_card_info_padding_horizontal">14dp</dimen>
+    <!-- Player seek bar: a bit thicker, pill-shaped -->
+    <dimen name="lb_playback_transport_progressbar_bar_height">5dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_bar_height">8dp</dimen>
+    <dimen name="lb_playback_transport_progressbar_active_radius">8dp</dimen>
+    <!-- Logo in the top bar -->
+    <dimen name="lb_browse_title_icon_height">44dp</dimen>
+    <!-- Sidebar labels: wider modern font needs a bit less size to fit (upstream 20sp) -->
+    <dimen name="lb_browse_header_text_size">18sp</dimen>
+</resources>

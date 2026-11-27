@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B0F1A"/>
+      <stop offset="1" stop-color="#1B1F3B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.28" cy="0.5" r="0.55">
+      <stop offset="0" stop-color="#5B6CFF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#5B6CFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F8CFF"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" fill="url(#bg)"/>
+  <rect width="640" height="360" fill="url(#glow)"/>
+  <g transform="translate(70,110) scale(0.27)">
+    <rect x="16" y="16" width="480" height="480" rx="120" fill="url(#g)"/>
+    <path d="M206 160 C190 150 172 160 172 179 L172 333 C172 352 190 362 206 352 L338 274 C354 265 354 247 338 238 Z" fill="#FFFFFF"/>
+  </g>
+  <text x="232" y="203" font-family="Fira Sans" font-weight="700" font-size="76" fill="#FFFFFF" letter-spacing="-1">Neo<tspan fill="#9DB4FF">Tube</tspan></text>
+</svg>

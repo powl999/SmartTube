@@ -1,0 +1,164 @@
+name: NeoTube release
+
+# Daily: merge the latest upstream SmartTube (yuliskov/SmartTube) with the NeoTube design
+# from this fork, build + sign it and publish it as the "neo-latest" release.
+# The app checks neo-latest/smarttube_neo.json for updates (see neo/res/values/neo_app.xml).
+#
+# Nothing is pushed back to the repo: the upstream merge only exists inside the runner,
+# so a failed merge simply means "no new release today" (GitHub mails you about it).
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  push:
+    branches: [ master ]
+    paths: [ 'neo/**', '.github/workflows/neotube.yml', 'leanback-1.0.0/**', 'smarttubetv/build.gradle' ]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Build and publish even if nothing changed'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: neotube-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      UPSTREAM: https://github.com/yuliskov/SmartTube
+      RELEASE_TAG: neo-latest
+    steps:
+      - name: Keep scheduled runs alive
+        # GitHub disables cron workflows after 60 days without repo activity; re-enabling resets that.
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/neotube.yml/enable" || true
+
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Merge upstream SmartTube (runner only)
+        id: merge
+        run: |
+          git config user.name  "neotube-bot"
+          git config user.email "neotube-bot@users.noreply.github.com"
+          git remote add upstream "$UPSTREAM" || true
+          git fetch --no-tags upstream master
+          if ! git merge --no-edit upstream/master; then
+            echo "::error::Upstream merge conflict. Conflicting files:"
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          echo "upstream_sha=$(git rev-parse upstream/master)" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if nothing changed
+        id: check
+        run: |
+          FP="${{ steps.merge.outputs.upstream_sha }}-${{ github.sha }}"
+          echo "fingerprint=$FP" >> "$GITHUB_OUTPUT"
+          OLD=$(gh release view "$RELEASE_TAG" --json body -q .body 2>/dev/null | grep -o 'fingerprint: [0-9a-f-]*' | cut -d' ' -f2 || true)
+          if [ "$OLD" = "$FP" ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Already released $FP"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upstream guard (warn if overridden upstream files changed)
+        if: steps.check.outputs.skip == 'false'
+        id: guard
+        run: |
+          OUT=$(neo/scripts/upstream_guard.sh check)
+          echo "$OUT"
+          if ! echo "$OUT" | grep -q "guard: ok"; then
+            echo "::warning::$(echo "$OUT" | tr '\n' ' ')"
+          fi
+          { echo "report<<EOF"; echo "$OUT"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Set up JDK 17
+        if: steps.check.outputs.skip == 'false'
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Signing key
+        if: steps.check.outputs.skip == 'false'
+        env:
+          KEYSTORE_B64: ${{ secrets.NEO_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.NEO_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Secret NEO_KEYSTORE_B64 missing"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/neo.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/neo.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=neo"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > keystore.properties
+
+      - name: Build
+        if: steps.check.outputs.skip == 'false'
+        env:
+          NEO_BUILD: ${{ github.run_number }}
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleStstableRelease
+
+      - name: Prepare release files
+        if: steps.check.outputs.skip == 'false'
+        id: files
+        run: |
+          OUT=smarttubetv/build/outputs/apk/ststable/release
+          mkdir -p dist
+          for abi in armeabi-v7a arm64-v8a x86 universal; do
+            cp "$OUT"/SmartTube_stable_*_"$abi".apk "dist/neotube_$abi.apk"
+          done
+          VNAME=$(python3 -c "import json;d=json.load(open('$OUT/output-metadata.json'));print(d['elements'][0]['versionName'])")
+          VCODE=$(python3 -c "import json;d=json.load(open('$OUT/output-metadata.json'));print(max(e['versionCode'] for e in d['elements']))")
+          echo "Built $VNAME ($VCODE)"
+          # APK version codes must be identical for all ABIs (updater compares one code)
+          python3 -c "import json,sys;d=json.load(open('$OUT/output-metadata.json'));s={e['versionCode'] for e in d['elements']};sys.exit(0 if len(s)==1 else 'ABI versionCodes differ: %s'%s)"
+          curl -fsSL https://github.com/yuliskov/SmartTubeNext/releases/download/latest/smarttube_stable2.json -o upstream.json || echo '{}' > upstream.json
+          python3 neo/scripts/make_manifest.py dist/smarttube_neo.json "$VNAME" "$VCODE" \
+            "https://github.com/${{ github.repository }}/releases/download/$RELEASE_TAG" upstream.json
+          echo "vname=$VNAME" >> "$GITHUB_OUTPUT"
+          echo "vcode=$VCODE" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          cat > notes.md <<EOF
+          **NeoTube ${{ steps.files.outputs.vname }}** (versionCode ${{ steps.files.outputs.vcode }})
+
+          SmartTube (upstream \`${{ steps.merge.outputs.upstream_sha }}\`) + NeoTube design (\`${{ github.sha }}\`).
+
+          Android TV: install \`neotube_armeabi-v7a.apk\` (works on almost all TVs) - the app updates itself afterwards.
+
+          \`\`\`
+          ${{ steps.guard.outputs.report }}
+          \`\`\`
+
+          fingerprint: ${{ steps.check.outputs.fingerprint }}
+          EOF
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            # APKs first, manifest last: the app never sees a version whose APK is not uploaded yet
+            gh release upload "$RELEASE_TAG" dist/*.apk --clobber
+            gh release upload "$RELEASE_TAG" dist/smarttube_neo.json --clobber
+            gh release edit "$RELEASE_TAG" --title "NeoTube ${{ steps.files.outputs.vname }}" --notes-file notes.md
+          else
+            gh release create "$RELEASE_TAG" dist/*.apk dist/smarttube_neo.json \
+              --title "NeoTube ${{ steps.files.outputs.vname }}" --notes-file notes.md --target "${{ github.sha }}"
+          fi
