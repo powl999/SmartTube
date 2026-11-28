@@ -18,6 +18,10 @@ FILES=(
   leanbackassistant/src/ststable/res/xml/searchable.xml
   common/src/ststable/res/values/update_urls.xml
   common/src/main/java/com/liskovsoft/smartyoutubetv2/common/prefs/MainUIData.java
+  SharedModules/sharedutils/src/main/res/drawable/progress_large_holo.xml
+  leanback-1.0.0/src/main/res/drawable-v21/lb_control_button_primary.xml
+  smarttubetv/src/main/res/drawable-v21/lb_control_button_secondary.xml
+  smarttubetv/src/main/java/com/liskovsoft/smartyoutubetv2/tv/ui/mod/leanback/playerglue/tweaks/PlaybackTransportRowPresenter.java
 )
 case "${1:-check}" in
   update)

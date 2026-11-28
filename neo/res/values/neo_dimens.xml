@@ -14,4 +14,6 @@
     <dimen name="lb_browse_title_icon_height">44dp</dimen>
     <!-- Sidebar labels: wider modern font needs a bit less size to fit (upstream 20sp) -->
     <dimen name="lb_browse_header_text_size">18sp</dimen>
+    <!-- Focused cards pop a little more (upstream small zoom: 110%) -->
+    <item name="lb_focus_zoom_factor_small" type="fraction">112%</item>
 </resources>

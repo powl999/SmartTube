@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NeoTube: focused row in settings dialogs, fades in -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="120" android:exitFadeDuration="120">
+    <item android:state_focused="true">
+        <shape><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

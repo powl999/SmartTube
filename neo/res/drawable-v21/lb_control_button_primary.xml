@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NeoTube: player button focus = circle in the scheme focus colour, soft fade -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="140" android:exitFadeDuration="140">
+    <item android:state_focused="true">
+        <shape android:shape="oval"><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape android:shape="oval"><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

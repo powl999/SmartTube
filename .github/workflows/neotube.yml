@@ -113,9 +113,11 @@ jobs:
 
       - name: Build
         if: steps.check.outputs.skip == 'false'
-        env:
-          NEO_BUILD: ${{ github.run_number }}
         run: |
+          # CI builds count from 100 up; local test builds use NEO_BUILD < 100 so CI always wins
+          export NEO_BUILD=$(( ${{ github.run_number }} + 100 ))
+          # Re-generate colour schemes from the (possibly updated) upstream base styles
+          python3 neo/scripts/gen_schemes.py
           chmod +x gradlew
           ./gradlew --no-daemon assembleStstableRelease
 

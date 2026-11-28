@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NeoTube pill button: fades to the scheme focus colour -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:enterFadeDuration="150" android:exitFadeDuration="150">
+    <item android:state_focused="true">
+        <shape><corners android:radius="26dp"/><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item android:state_pressed="true">
+        <shape><corners android:radius="26dp"/><solid android:color="?attr/neoFocusColor"/></shape>
+    </item>
+    <item>
+        <shape><corners android:radius="26dp"/><solid android:color="#262F45"/></shape>
+    </item>
+</selector>

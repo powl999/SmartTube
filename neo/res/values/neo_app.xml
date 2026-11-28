@@ -5,5 +5,4 @@
     <string-array name="update_urls">
         <item>https://github.com/powl999/SmartTube/releases/download/neo-latest/smarttube_neo.json</item>
     </string-array>
-    <string name="color_scheme_dark_grey">NeoTube (default)</string>
 </resources>

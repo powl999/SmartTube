@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NeoTube loading/buffering spinner: faint track + two counter-rotating comet arcs -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="ring" android:innerRadius="27dp" android:thickness="5dp" android:useLevel="false">
+            <size android:width="76dp" android:height="76dp"/>
+            <solid android:color="#14FFFFFF"/>
+        </shape>
+    </item>
+    <item>
+        <rotate android:fromDegrees="0" android:toDegrees="1080" android:pivotX="50%" android:pivotY="50%">
+            <shape android:shape="ring" android:innerRadius="27dp" android:thickness="5dp" android:useLevel="false">
+                <size android:width="76dp" android:height="76dp"/>
+                <gradient android:type="sweep" android:useLevel="false"
+                    android:startColor="#00FFFFFF" android:centerColor="#00FFFFFF" android:endColor="?android:attr/colorAccent"/>
+            </shape>
+        </rotate>
+    </item>
+    <item>
+        <rotate android:fromDegrees="720" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%">
+            <shape android:shape="ring" android:innerRadius="18dp" android:thickness="3dp" android:useLevel="false">
+                <size android:width="76dp" android:height="76dp"/>
+                <gradient android:type="sweep" android:useLevel="false"
+                    android:startColor="#00FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#B3FFFFFF"/>
+            </shape>
+        </rotate>
+    </item>
+</layer-list>
